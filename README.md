@@ -47,9 +47,10 @@ tools — use it if you want to run the server locally (stdio) or inspect the
 code. It ships the core five scan tools (`vw_get_stats`, `vw_scan_history`,
 `vw_scan_status`, `vw_scan_report`, `vw_submit_scan`).
 
-The **hosted server** tracks the VulnWatch API and today exposes **fourteen**
-tools (registry entry live as **1.0.3**):
+The **hosted server** tracks the VulnWatch API and today exposes **fifteen**
+tools (registry entry live as **1.1.0**):
 
+- **Public (no token)** — `vw_ping`.
 - **Scan** — `vw_get_stats`, `vw_scan_history`, `vw_scan_status`,
   `vw_scan_report`.
 - **Phishing (read)** — `vw_phish_history`, `vw_phish_status`,
@@ -71,18 +72,23 @@ Ten of these are read-only and enabled by default. The four that create work
   full JSON reports are available out of the box. Submitting a scan is a
   **side-effecting action that is disabled by default** (see [Safety](#safety)).
 - **Ownership-isolated.** Every call is authenticated with *your* dashboard
-  personal access token. You only ever see your own scans.
+  personal access token. You only ever see your own scans. (The lone exception
+  is the public read-only `vw_ping` — no token, no account data; see
+  [Public access](#public-access).)
 - **Offline-safe.** With no token configured the server refuses to touch the
   network and returns a clear error instead.
 
 ## Tools
 
-The **hosted remote server** exposes the full VulnWatch surface (14 tools).
-Read-only tools are enabled by default; submission tools are gated behind
-operator flags and appear only when the server host enables them.
+The **hosted remote server** exposes the full VulnWatch surface (15 tools; the
+hosted server may also serve the public `vw_ping` tool — see
+[Public access](#public-access)). Read-only tools are enabled by default;
+submission tools are gated behind operator flags and appear only when the
+server host enables them.
 
 | Tool | Access | Default | Description |
 | --- | --- | --- | --- |
+| `vw_ping` | read | ✅ live | Public (no token) server metadata: name, version, UTC time |
 | `vw_get_stats` | read | ✅ live | Monthly quota (used/remaining), concurrency, totals, credits |
 | `vw_scan_history` | read | ✅ live | Paginated list of your scans; optional `status` filter |
 | `vw_scan_status` | read | ✅ live | Status of one scan by `check_uuid` (in_progress/completed/failed) |
@@ -97,6 +103,31 @@ operator flags and appear only when the server host enables them.
 | `vw_phish_check` | **write** | 🚫 gated | Start a phishing check for a brand domain |
 | `vw_phish_mark_safe` | **write** | 🚫 gated | Add a lookalike host to the safe list |
 | `vw_phish_unmark_safe` | **write** | 🚫 gated | Remove a host from the safe list |
+
+### Public access (no token)
+
+The hosted server exposes one deliberately minimal, read-only tool — `vw_ping`
+— **without authentication**, so directory crawlers (e.g. mcptry) and discovery
+probes can enumerate the tool surface and exercise a call without holding an
+API token. It returns only stable server metadata — server name, version and
+UTC timestamp — never account data:
+
+```json
+{
+  "success": true,
+  "data": {
+    "server": "vulnwatch",
+    "version": "1.1.0",
+    "time": "2026-12-01T16:56:45Z"
+  }
+}
+```
+
+`vw_ping` is the **only** tool ever registered for an anonymous client.
+Everything account-scoped (`vw_get_stats`, `vw_scan_*`, `vw_phish_*`,
+`vw_phish_mark_safe`, …) requires your bearer token and is never exposed
+anonymously. The public surface can be switched off entirely with
+`MCP_PUBLIC_TOOLS=false`, returning the endpoint to token-only mode.
 
 ### Self-hosted bridge (this repository)
 
