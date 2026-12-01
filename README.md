@@ -48,7 +48,7 @@ code. It ships the core five scan tools (`vw_get_stats`, `vw_scan_history`,
 `vw_scan_status`, `vw_scan_report`, `vw_submit_scan`).
 
 The **hosted server** tracks the VulnWatch API and today exposes **fifteen**
-tools (registry entry live as **1.0.3**):
+tools (registry entry live as **1.1.0**):
 
 - **Public (no token)** — `vw_ping`.
 - **Scan** — `vw_get_stats`, `vw_scan_history`, `vw_scan_status`,
@@ -117,7 +117,7 @@ UTC timestamp — never account data:
   "success": true,
   "data": {
     "server": "vulnwatch",
-    "version": "1.0.3",
+    "version": "1.1.0",
     "time": "2026-12-01T16:56:45Z"
   }
 }
